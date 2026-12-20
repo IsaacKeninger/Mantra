@@ -15,7 +15,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Mantra", lifespan=lifespan)
 
-
 @app.get("/health")
 def health():
     return {"status": "ok"}
