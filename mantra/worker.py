@@ -19,8 +19,6 @@ signal.signal(signal.SIGINT, _stop)
 signal.signal(signal.SIGTERM, _stop)
 
 def handle_message(body: dict) -> None:
-    if body["activity_id"] == 666:
-        raise RuntimeError("Simulated failure for activity 666")
     logger.info("Processing activity %s (%s)", body["activity_id"], body["aspect_type"])
     time.sleep(2) # pretend to work for now
     logger.info("Done with activity %s", body["activity_id"])
