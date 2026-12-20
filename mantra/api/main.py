@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
+from mantra import jobs
 from mantra.config import settings
 from mantra.db import init_db
 from mantra.strava import client
@@ -56,4 +57,9 @@ def webhook_verify(request: Request):
 async def webhook_event(request: Request):
     payload = await request.json()
     logger.info("Strava Webhook Recieved: %s", payload)
+
+    if payload.get("object_type") == "activity":
+        jobs.enqueue_activity_event(payload)
+        logger.info("Enqueued activty %s (%s)", payload["object_id"], payload["aspect_type"])
+
     return {"Status": "Received"}
