@@ -1,10 +1,14 @@
+import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
+from mantra.config import settings
 from mantra.db import init_db
 from mantra.strava import client
+
+logger = logging.getLogger("uvicorn.error")
 
 
 @asynccontextmanager
@@ -19,6 +23,7 @@ app = FastAPI(title="Mantra", lifespan=lifespan)
 def health():
     return {"status": "ok"}
 
+# Auth Endpoints
 
 @app.get("/auth/login")
 def auth_login():
@@ -33,3 +38,22 @@ def auth_callback(code: str | None = None, error: str | None = None):
     athlete_id = data["athlete"]["id"]
     client.save_tokens(athlete_id, data)
     return {"status": "connected", "athlete_id": athlete_id}
+
+# Webhook Endpoints
+
+@app.get("/webhook")
+def webhook_verify(request: Request):
+    params = request.query_params
+    mode = params.get("hub.mode")
+    token = params.get("hub.verify_token")
+    challenge = params.get("hub.challenge")
+
+    if mode == "subscribe" and token == settings.strava_verify_token and challenge:
+        return {"hub.challenge": challenge}
+    raise HTTPException(status_code=403, detail="Verification failed")
+
+@app.post("/webhook")
+async def webhook_event(request: Request):
+    payload = await request.json()
+    logger.info("Strava Webhook Recieved: %s", payload)
+    return {"Status": "Received"}
