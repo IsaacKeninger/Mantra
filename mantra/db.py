@@ -1,0 +1,21 @@
+import psycopg
+from psycopg.rows import dict_row
+
+from mantra.config import settings
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tokens (
+    athlete_id    BIGINT PRIMARY KEY,
+    access_token  TEXT NOT NULL,
+    refresh_token TEXT NOT NULL,
+    expires_at    TIMESTAMPTZ NOT NULL,
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"""
+
+def get_conn() -> psycopg.Connection:
+    return psycopg.connect(settings.database_url, row_factory=dict_row)
+
+def init_db() -> None:
+    with get_conn() as conn:
+        conn.execute(SCHEMA)
