@@ -1,2 +1,28 @@
+# Secrets
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local data and logs
+*.log
+*.sqlite3
+pgdata/
+
+# Later (CDK / AWS deployment)
+cdk.out/
+node_modules/
