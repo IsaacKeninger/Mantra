@@ -20,6 +20,20 @@ CREATE TABLE IF NOT EXISTS processed_events (
     claimed_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (activity_id, aspect_type, event_time)
 );
+
+CREATE TABLE IF NOT EXISTS activities (
+    strava_id         BIGINT PRIMARY KEY,
+    athlete_id        BIGINT NOT NULL,
+    name              TEXT,
+    type              TEXT,
+    start_date        TIMESTAMPTZ,
+    distance_m        DOUBLE PRECISION,
+    moving_time_s     INTEGER,
+    average_speed     DOUBLE PRECISION,
+    average_heartrate DOUBLE PRECISION,
+    raw               JSONB NOT NULL,
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 """
 
 def get_conn() -> psycopg.Connection:
