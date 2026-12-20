@@ -9,6 +9,10 @@ from mantra.db import get_conn
 AUTH_URL = "https://www.strava.com/oauth/authorize"
 TOKEN_URL = "https://www.strava.com/oauth/token"
 
+
+class ActivityNotFound(Exception):
+    pass
+
 def build_login_url() -> str:
     params = {
         "client_id": settings.strava_client_id,
@@ -66,7 +70,7 @@ def save_tokens(athlete_id: int, data:dict) -> None:
 def get_valid_access_token() -> str:
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM tokens LIMIT 1").fetchone()
-        
+
     if row is None:
         raise RuntimeError("No Strava Tokens stored. Visit /auth/login first.")
 
@@ -76,3 +80,15 @@ def get_valid_access_token() -> str:
         return data["access_token"]
     
     return row["access_token"]
+
+def get_activity(activity_id: int) -> dict:
+    token = get_valid_access_token()
+    resp = httpx.get(
+        f"https://www.strava.com/api/v3/activities/{activity_id}",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=10,
+    )
+    if resp.status_code == 404:
+        raise ActivityNotFound(activity_id)
+    resp.raise_for_status()
+    return resp.json()
