@@ -1,6 +1,7 @@
 import json, logging, signal, time, boto3, random
 from mantra.config import settings
-from mantra import idempotency
+from mantra import idempotency, activities
+from mantra.strava import client as strava
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("worker")
@@ -19,9 +20,23 @@ signal.signal(signal.SIGINT, _stop)
 signal.signal(signal.SIGTERM, _stop)
 
 def handle_message(body: dict) -> None:
-    logger.info("Processing activity %s (%s)", body["activity_id"], body["aspect_type"])
-    time.sleep(2) # pretend to work for now
-    logger.info("Done with activity %s", body["activity_id"])
+    activity_id = body["activity_id"]
+    aspect = body["aspect_type"]
+    logger.info("Processing activity %s (%s)", activity_id, aspect)
+
+    if aspect == "delete":
+        activities.delete_activity(activity_id)
+        return
+
+    try:
+        data = strava.get_activity(activity_id)
+    except strava.ActivityNotFound:
+        logger.warning("Activity %s not found (deleted or privated), skipping", activity_id)
+        return
+
+    activities.save_activity(data)
+    logger.info("Saved activity %s: %s (%s)", activity_id, data.get("name"), data.get("type"))
+
 
 def backoff_seconds(attempt: int) -> int:
     "30s, 60s, 120s, 240s, capped at 15 mins. added a little wiggle room too."
