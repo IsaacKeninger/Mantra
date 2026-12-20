@@ -4,3 +4,4 @@ psycopg[binary,pool]
 httpx
 pydantic-settings
 pytest
+boto3

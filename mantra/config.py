@@ -8,5 +8,7 @@ class Settings(BaseSettings):
     strava_redirect_uri: str = "http://localhost:8000/auth/callback"
     strava_verify_token: str = "change-me"
     database_url: str
+    sqs_queue_url: str
+    aws_region: str = "us-east-2"
 
 settings = Settings()
