@@ -41,6 +41,16 @@ def claim_event(activity_id: int, aspect_type: str, event_time: int) -> str:
             return "new"
         return "in_progress"
 
+def release_claim(activity_id: int, aspect_type: str, event_time: int) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            DELETE FROM processed_events
+            WHERE activity_id = %s AND aspect_type = %s AND event_time = %s
+              AND status = 'processing'
+            """,
+            (activity_id, aspect_type, event_time),
+        )
 def mark_done(activity_id: int, aspect_type: str, event_time: int) -> None:
     with get_conn() as conn:
         conn.execute(
@@ -50,3 +60,4 @@ def mark_done(activity_id: int, aspect_type: str, event_time: int) -> None:
             """,
             (activity_id, aspect_type, event_time),
         )        
+
