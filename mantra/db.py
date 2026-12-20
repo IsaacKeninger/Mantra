@@ -11,6 +11,15 @@ CREATE TABLE IF NOT EXISTS tokens (
     expires_at    TIMESTAMPTZ NOT NULL,
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS processed_events (
+    activity_id  BIGINT NOT NULL,
+    aspect_type  TEXT   NOT NULL,
+    event_time   BIGINT NOT NULL,
+    status       TEXT   NOT NULL DEFAULT 'processing',
+    claimed_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (activity_id, aspect_type, event_time)
+);
 """
 
 def get_conn() -> psycopg.Connection:
