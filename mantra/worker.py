@@ -11,7 +11,7 @@ running = True
 
 def _stop(signum, frame):
     global running
-    logger.info("Shutdown Requested, finishing current message...")
+    logger.info("Shutdown requested (signal %s)", signum)
     running = False
 
 signal.signal(signal.SIGINT, _stop)
@@ -42,7 +42,7 @@ def main() -> None:
                 QueueUrl=settings.sqs_queue_url,
                 ReceiptHandle=msg["ReceiptHandle"],
             )
-        logger.info("Worker Stopped")
+    logger.info("Worker Stopped")
 
 if __name__ == "__main__":
     main()
