@@ -1,5 +1,6 @@
 import json, logging, signal, time, boto3
 from mantra.config import settings
+from mantra import idempotency
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("worker")
@@ -34,7 +35,18 @@ def main() -> None:
 
         for msg in resp.get("Messages", []):
             try:
-                handle_message(json.loads(msg["Body"]))
+                body = json.loads(msg["Body"])
+                key = (body["activity_id"], body["aspect_type"], body["event_time"])
+
+                state = idempotency.claim_event(*key)
+                if state == "duplicate":
+                    logger.info("Duplicate event %s, skipping", key)
+                elif state == "in_progress":
+                    logger.info("Event %s in progress elsewhere, will retry", key)
+                    continue  # leave the message for retry
+                else:
+                    handle_message(body)
+                    idempotency.mark_done(*key)
             except Exception:
                 logger.exception("Failed processing message, leaving it for retry")
                 continue
